@@ -52,27 +52,33 @@ export function handleShots(ctx, state, W, H) {
     for (let i = 0; i < 2; i++) {
         drawScene(ctx, state, W, H);
         drawHUD(ctx, state, W, H);
-        
-        if (state.mode === 'TITLE') {
-            ctx.fillStyle = '#FFF';
-            ctx.font = 'bold 20px sans-serif';
-            ctx.fillText('1 SHALLOWS', 300, 430);
-            ctx.fillText('2 OLD PIER', 600, 430);
-            ctx.fillText('3 DEEP ROCKS', 900, 430);
-            ctx.font = '24px italic sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('One day, dawn to dusk, 300 coins', W/2, H/2 + 120);
-            ctx.textAlign = 'left';
-        }
 
         if (state.leapingKoi) {
+            // Detailed leaping koi illustration
+            ctx.save();
+            ctx.translate(state.leapingKoi.x, state.leapingKoi.y);
+            ctx.rotate(-0.5);
             ctx.fillStyle = '#FFD700';
-            ctx.shadowBlur = 15; ctx.shadowColor = '#FFD700';
-            ctx.beginPath(); ctx.ellipse(state.leapingKoi.x, state.leapingKoi.y, 40, 25, -Math.PI/4, 0, Math.PI*2); ctx.fill();
+            ctx.shadowBlur = 20; ctx.shadowColor = '#FFD700';
+            ctx.beginPath(); ctx.ellipse(0, 0, 45, 26, 0, 0, Math.PI*2); ctx.fill();
+            // Forked tail
+            ctx.beginPath();
+            ctx.moveTo(-45, 0); ctx.lineTo(-68, -18); ctx.lineTo(-58, 0); ctx.lineTo(-68, 18); ctx.fill();
+            // White patch
+            ctx.fillStyle = '#FFF';
+            ctx.beginPath(); ctx.ellipse(-10, -3, 20, 12, 0, 0, Math.PI*2); ctx.fill();
+            // Eye
+            ctx.fillStyle = '#000';
+            ctx.beginPath(); ctx.arc(28, -8, 3, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
             ctx.shadowBlur = 0;
-            ctx.fillStyle = 'rgba(255,255,255,0.8)';
-            for (let j = 0; j < 8; j++) {
-                ctx.beginPath(); ctx.arc(state.leapingKoi.x + (Math.random()-0.5)*100, state.leapingKoi.y + 40 + Math.random()*20, 3, 0, Math.PI*2); ctx.fill();
+
+            // Water splashes
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            for (let j = 0; j < 10; j++) {
+                ctx.beginPath();
+                ctx.arc(state.leapingKoi.x + ((j * 17) % 90) - 45, state.leapingKoi.y + 35 + (j * 5) % 15, 3 + (j % 2), 0, Math.PI*2);
+                ctx.fill();
             }
         }
     }
