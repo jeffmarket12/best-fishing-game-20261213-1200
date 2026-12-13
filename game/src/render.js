@@ -161,15 +161,15 @@ export function drawScene(ctx, state, W, H) {
         ctx.beginPath(); ctx.arc(p, H - 8, 4 + (p % 5), 0, Math.PI * 2); ctx.fill();
     }
 
-    // 3. DETAILED FISH IN WATER
+    // 3. DETAILED FISH IN WATER (with species pill labels for 2-3 fish)
     const speciesDefs = [
-        { name: 'Minnow', color: '#D0D0D0', belly: '#F0F0F0', w: 18, h: 7 },
-        { name: 'Sunperch', color: '#FF5722', belly: '#FFB74D', w: 28, h: 22 },
-        { name: 'Pike', color: '#388E3C', belly: '#A5D6A7', w: 50, h: 10 },
-        { name: 'Catfish', color: '#8D5524', belly: '#E0AC69', w: 40, h: 17 },
-        { name: 'Koi', color: '#FFC107', belly: '#FFFDE7', w: 38, h: 25, koiPatches: true, glow: true },
-        { name: 'Tang', color: '#2196F3', belly: '#90CAF9', w: 24, h: 18 },
-        { name: 'Snapper', color: '#E53935', belly: '#FF8A80', w: 28, h: 20 }
+        { name: 'MINNOW', color: '#D0D0D0', belly: '#F0F0F0', w: 18, h: 7 },
+        { name: 'SUNPERCH', color: '#FF5722', belly: '#FFB74D', w: 28, h: 22 },
+        { name: 'PIKE', color: '#388E3C', belly: '#A5D6A7', w: 50, h: 10 },
+        { name: 'CATFISH', color: '#8D5524', belly: '#E0AC69', w: 40, h: 17 },
+        { name: 'GOLDEN KOI', color: '#FFC107', belly: '#FFFDE7', w: 38, h: 25, koiPatches: true, glow: true },
+        { name: 'TANG', color: '#2196F3', belly: '#90CAF9', w: 24, h: 18 },
+        { name: 'SNAPPER', color: '#E53935', belly: '#FF8A80', w: 28, h: 20 }
     ];
 
     if (state.fish) {
@@ -184,23 +184,20 @@ export function drawScene(ctx, state, W, H) {
                 ctx.shadowColor = '#FFD700';
             }
 
+            // Single smooth continuous bezier body path for underwater fish
             ctx.fillStyle = def.color;
             ctx.beginPath();
-            ctx.ellipse(0, 0, def.w, def.h, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = def.belly;
-            ctx.beginPath();
-            ctx.ellipse(-2, def.h * 0.3, def.w * 0.7, def.h * 0.4, 0, 0, Math.PI * 2);
+            ctx.moveTo(def.w, 0);
+            ctx.bezierCurveTo(def.w * 0.7, -def.h, -def.w * 0.5, -def.h * 1.1, -def.w, 0);
+            ctx.bezierCurveTo(-def.w * 0.5, def.h * 1.1, def.w * 0.7, def.h, def.w, 0);
             ctx.fill();
 
             if (def.koiPatches) {
                 ctx.fillStyle = '#FF5722';
-                ctx.beginPath();
-                ctx.ellipse(-def.w * 0.3, -def.h * 0.2, def.w * 0.4, def.h * 0.4, 0.2, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.ellipse(-5, -3, 14, 8, 0.2, 0, Math.PI * 2); ctx.fill();
             }
 
+            // Tail fin
             ctx.beginPath();
             ctx.moveTo(-def.w, 0);
             ctx.lineTo(-def.w - 14, -def.h * 1.1);
@@ -208,12 +205,14 @@ export function drawScene(ctx, state, W, H) {
             ctx.lineTo(-def.w - 14, def.h * 1.1);
             ctx.fill();
 
+            // Dorsal fin
             ctx.beginPath();
             ctx.moveTo(-2, -def.h);
             ctx.lineTo(8, -def.h - 7);
             ctx.lineTo(12, -def.h);
             ctx.fill();
 
+            // Eye
             ctx.fillStyle = '#000';
             ctx.beginPath();
             ctx.arc(def.w * 0.55, -def.h * 0.25, 2.5, 0, Math.PI * 2);
@@ -221,10 +220,25 @@ export function drawScene(ctx, state, W, H) {
 
             ctx.restore();
             ctx.shadowBlur = 0;
+
+            // Small pill label under specific underwater fish
+            if (idx === 1 || idx === 2 || idx === 4) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                ctx.fillRect(f.x - 38, f.y + 22, 76, 18);
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(f.x - 38, f.y + 22, 76, 18);
+
+                ctx.fillStyle = '#FFD700';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(def.name, f.x, f.y + 35);
+                ctx.textAlign = 'left';
+            }
         });
     }
 
-    // 4. PIER, LARGE FISHER (~140px tall, scaled up 1.6x with feet on pier deck), EQUIPMENT, BUCKET, LANTERN
+    // 4. PIER, LARGE FISHER (~140px tall), EQUIPMENT, BUCKET, LANTERN
     ctx.fillStyle = '#8B5A2B';
     ctx.fillRect(0, 365, 420, 35);
     ctx.fillStyle = '#5C3A21';
@@ -268,45 +282,37 @@ export function drawScene(ctx, state, W, H) {
     ctx.fillStyle = '#388E3C';
     ctx.beginPath(); ctx.ellipse(bucketX + 6, bucketY - 36, 11, 5, 0.3, 0, Math.PI * 2); ctx.fill();
 
-    // LARGE FISHER (~140px tall, scaled up 1.6x, sitting on pier at x=220, y=365)
+    // LARGE FISHER (~140px tall, sitting on pier at x=220, y=365)
     const fisherX = 220;
     const fisherY = 365;
     
-    // Boots standing/sitting firmly on pier deck (y=365)
     ctx.fillStyle = '#1A1A1A';
     ctx.fillRect(fisherX - 28, fisherY - 24, 26, 24);
     ctx.fillRect(fisherX + 2, fisherY - 24, 26, 24);
     
-    // Yellow Rain Jacket / Torso (~75px tall)
     ctx.fillStyle = '#F1C40F';
     ctx.fillRect(fisherX - 24, fisherY - 96, 48, 72);
-    // Jacket details
     ctx.fillStyle = '#D4AC0D';
     ctx.fillRect(fisherX - 3, fisherY - 96, 6, 72);
     ctx.fillRect(fisherX - 16, fisherY - 72, 32, 5);
 
-    // Orange Scarf
     ctx.fillStyle = '#E67E22';
     ctx.fillRect(fisherX - 22, fisherY - 104, 44, 12);
 
-    // Head & Face (~20px radius)
     ctx.fillStyle = '#F5D0B1';
     ctx.beginPath(); ctx.arc(fisherX, fisherY - 124, 18, 0, Math.PI * 2); ctx.fill();
     
-    // Eye & Smile
     ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.arc(fisherX + 6, fisherY - 128, 2.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(fisherX + 5, fisherY - 117, 7, 0, Math.PI); ctx.stroke();
 
-    // Orange Hat / Sou'wester
     ctx.fillStyle = '#E67E22';
     ctx.beginPath();
     ctx.arc(fisherX, fisherY - 132, 20, Math.PI, Math.PI * 2);
     ctx.fill();
     ctx.fillRect(fisherX - 24, fisherY - 140, 48, 7);
 
-    // Arms holding fishing rod
     ctx.fillStyle = '#F1C40F';
     ctx.fillRect(fisherX - 16, fisherY - 88, 48, 16);
 
@@ -362,17 +368,34 @@ export function drawScene(ctx, state, W, H) {
         ctx.textAlign = 'left';
     }
 
-    if (state.castPower !== undefined && state.mode === 'CASTING') {
-        ctx.strokeStyle = 'rgba(255, 215, 0, 0.9)';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(fisherX, fisherY - 35, 52, Math.PI, Math.PI + (state.castPower / 100) * Math.PI);
-        ctx.stroke();
+    // CAST POWER METER (Vertical/arc meter beside fisher in play shot labeled CAST with green sweet zone + marker)
+    const meterX = fisherX - 60;
+    const meterY = fisherY - 110;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.fillRect(meterX - 12, meterY - 55, 30, 95);
+    ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(meterX - 12, meterY - 55, 30, 95);
 
-        ctx.fillStyle = '#FFD700';
-        ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('CAST', fisherX - 16, fisherY + 12);
-    }
+    // Track
+    ctx.fillStyle = '#333';
+    ctx.fillRect(meterX, meterY - 45, 6, 75);
+    // Green sweet zone
+    ctx.fillStyle = '#00C853';
+    ctx.fillRect(meterX, meterY - 10, 6, 25);
+
+    // Marker (animated or fixed state value)
+    const powerVal = state.castPower !== undefined ? state.castPower : 70;
+    const markerY = (meterY + 30) - (powerVal / 100) * 75;
+    ctx.fillStyle = '#FFD700';
+    ctx.beginPath();
+    ctx.arc(meterX + 3, markerY, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFD700';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CAST', meterX + 3, meterY - 47);
+    ctx.textAlign = 'left';
 
     const rightEdgeX = W - 55;
     const depths = [ {m: '1m', y: 440}, {m: '2m', y: 530}, {m: '3m', y: 640} ];

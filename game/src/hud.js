@@ -132,9 +132,9 @@ export function drawHUD(ctx, state, W, H) {
         ctx.textAlign = 'left';
     }
 
-    // 4. CATCH CARD (ONE continuous elongated Golden Koi body with bezier path, forked tail at left, head at right with eye + barbels, orange patches clipped inside, dorsal fin)
+    // 4. CATCH CARD (ONE continuous elongated Golden Koi silhouette using single bezier body path, forked tail left, head right with eye+barbels, orange patches inside)
     if (state.catchCard) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; // Light overlay so scene behind is fully clear
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; // Light overlay so scene behind is readable
         ctx.fillRect(0, 0, W, H);
 
         const cardGrad = ctx.createLinearGradient(W/2 - 220, H/2 - 140, W/2 + 220, H/2 + 140);
@@ -164,7 +164,7 @@ export function drawHUD(ctx, state, W, H) {
         ctx.translate(W/2 + 90, H/2 - 5);
         ctx.shadowBlur = 22; ctx.shadowColor = '#FFD700';
 
-        // Save clipping region for the single continuous koi body
+        // Clip single continuous elongated body path
         ctx.beginPath();
         ctx.moveTo(55, 0);
         ctx.bezierCurveTo(45, -24, -20, -26, -55, -12);
@@ -175,47 +175,47 @@ export function drawHUD(ctx, state, W, H) {
 
         // Fill gold base
         ctx.fillStyle = '#FFC107';
-        ctx.fillRect(-80, -40, 160, 80);
+        ctx.fillRect(-90, -50, 180, 100);
 
-        // 2-3 organic orange patches clipped inside the body
+        // 2-3 organic orange patches clipped inside body
         ctx.fillStyle = '#FF5722';
-        ctx.beginPath(); ctx.ellipse(-15, -6, 25, 13, 0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(18, 5, 20, 10, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-12, -5, 26, 13, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(20, 4, 18, 9, -0.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFF9C4';
-        ctx.beginPath(); ctx.ellipse(-40, 2, 14, 7, 0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-38, 3, 14, 7, 0.1, 0, Math.PI * 2); ctx.fill();
 
-        ctx.restore(); // End clipping region
+        ctx.restore(); // End clipping
 
         // Draw flowing forked tail at left
         ctx.fillStyle = '#FFC107';
         ctx.beginPath();
         ctx.moveTo(-55, 0);
-        ctx.lineTo(-88, -28);
-        ctx.lineTo(-70, -6);
-        ctx.lineTo(-92, 0);
-        ctx.lineTo(-70, 6);
-        ctx.lineTo(-88, 28);
+        ctx.lineTo(-90, -28);
+        ctx.lineTo(-72, -6);
+        ctx.lineTo(-95, 0);
+        ctx.lineTo(-72, 6);
+        ctx.lineTo(-90, 28);
         ctx.closePath();
         ctx.fill();
 
         // Dorsal fin
         ctx.beginPath();
         ctx.moveTo(-5, -20);
-        ctx.lineTo(10, -35);
-        ctx.lineTo(20, -18);
+        ctx.lineTo(10, -36);
+        ctx.lineTo(22, -18);
         ctx.closePath();
         ctx.fill();
 
         // Whisker barbels at head (right)
         ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(50, -4); ctx.quadraticCurveTo(68, -14, 76, -18); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(50, 4); ctx.quadraticCurveTo(68, 14, 76, 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(52, -4); ctx.quadraticCurveTo(70, -14, 78, -18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(52, 4); ctx.quadraticCurveTo(70, 14, 78, 18); ctx.stroke();
 
         // Eye near head (right)
         ctx.fillStyle = '#000';
-        ctx.beginPath(); ctx.arc(38, -7, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(40, -6, 3.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFF';
-        ctx.beginPath(); ctx.arc(39, -9, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(41, -8, 1.2, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
 
         ctx.textAlign = 'left';
