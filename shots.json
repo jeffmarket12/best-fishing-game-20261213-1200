@@ -1,0 +1,6 @@
+[
+  { "file": "1-start.jpg", "url": "game/index.html?shot=start&seed=1" },
+  { "file": "2-play.jpg", "url": "game/index.html?shot=play&seed=1" },
+  { "file": "3-catch.jpg", "url": "game/index.html?shot=catch&seed=1" },
+  { "file": "4-log.jpg", "url": "game/index.html?shot=log&seed=1" }
+]
