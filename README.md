@@ -1,7 +1,8 @@
+[![bounty](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/jeffmarket12/best-fishing-game-20261213-1200/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/jeffmarket12/best-fishing-game-20261213-1200/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+
 # Dawncatch Cove
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/best-fishing-game-20261213-1200)
-[![make.fun](https://img.shields.io/badge/play-game-brightgreen)](https://make.fun/bounty/best-fishing-game-20261213-1200)
-[![make.fun](https://img.shields.io/badge/source-repo-lightgrey)](https://github.com/jeffmarket12/best-fishing-game-20261213-1200)
 
 A complete original fishing game for the make.fun competition.
 
