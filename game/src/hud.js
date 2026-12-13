@@ -12,12 +12,12 @@ export function drawHUD(ctx, state, W, H) {
     ctx.fillStyle = '#FFF';
     ctx.font = '16px monospace';
     const hours = Math.floor(state.dayMinutes / 60).toString().padStart(2, '0');
-    const mins = (state.dayMinutes % 60).toString().padStart(2, '0');
+    const mins = Math.floor(state.dayMinutes % 60).toString().padStart(2, '0');
     ctx.fillText(`${hours}:${mins} ${state.timePhase}`, 145, 33);
 
     // Caught with fish icon
     ctx.fillStyle = '#FF7043';
-    ctx.beginPath(); ctx.ellipse(290, 27, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(290, 27, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#FFF';
     ctx.font = '15px sans-serif';
     ctx.fillText(`CAUGHT:${state.caught}`, 305, 33);
@@ -66,11 +66,11 @@ export function drawHUD(ctx, state, W, H) {
     ctx.font = '12px sans-serif';
     ctx.fillText(`Rod Lv${state.gear.rod} • Line Lv${state.gear.line} • Bait: ${state.gear.bait}`, 745, 42);
 
-    // 2. TITLE OVERLAY (Cleanly spaced vertical layout without overlaps)
+    // 2. TITLE OVERLAY
     if (state.mode === 'TITLE') {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
         ctx.fillRect(W/2 - 450, H/2 - 180, 900, 260);
-        ctx.strokeStyle = 'rgba(255, 215, 0, 0.5)';
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
         ctx.lineWidth = 2;
         ctx.strokeRect(W/2 - 450, H/2 - 180, 900, 260);
 
@@ -83,7 +83,6 @@ export function drawHUD(ctx, state, W, H) {
         ctx.font = '18px sans-serif';
         ctx.fillText('Hold SPACE to cast • Watch for bite • Reel in the green tension', W/2, H/2 - 80);
 
-        // Spot pills row inside start panel
         const spots = ['1 SHALLOWS', '2 OLD PIER (Active)', '3 DEEP ROCKS'];
         const xs = [W/2 - 260, W/2, W/2 + 260];
         spots.forEach((sp, idx) => {
@@ -133,11 +132,14 @@ export function drawHUD(ctx, state, W, H) {
         ctx.textAlign = 'left';
     }
 
-    // 4. CATCH CARD
+    // 4. CATCH CARD (ONE continuous elongated Golden Koi body with bezier path, forked tail at left, head at right with eye + barbels, orange patches clipped inside, dorsal fin)
     if (state.catchCard) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; // Light overlay so scene behind is fully clear
+        ctx.fillRect(0, 0, W, H);
+
         const cardGrad = ctx.createLinearGradient(W/2 - 220, H/2 - 140, W/2 + 220, H/2 + 140);
-        cardGrad.addColorStop(0, '#1C1C28');
-        cardGrad.addColorStop(1, '#0F0F14');
+        cardGrad.addColorStop(0, '#2D1F0C');
+        cardGrad.addColorStop(1, '#110D05');
         ctx.fillStyle = cardGrad;
         ctx.fillRect(W/2 - 220, H/2 - 140, 440, 280);
 
@@ -149,42 +151,88 @@ export function drawHUD(ctx, state, W, H) {
         ctx.strokeRect(W/2 - 212, H/2 - 132, 424, 264);
 
         ctx.fillStyle = '#FFD700';
-        ctx.font = 'bold 28px sans-serif';
+        ctx.font = 'bold 26px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('NEW LEGENDARY CATCH!', W/2, H/2 - 95);
+        ctx.fillText('★ NEW LEGENDARY CATCH! ★', W/2, H/2 - 95);
 
         ctx.fillStyle = '#FFD700';
-        ctx.font = '20px sans-serif';
-        ctx.fillText('★★★★★', W/2, H/2 - 68);
+        ctx.font = '18px sans-serif';
+        ctx.fillText('★★★★★', W/2, H/2 - 70);
 
-        // Detailed Golden Koi Illustration on card
+        // ONE CONTINUOUS ELONGATED GOLDEN KOI SILHOUETTE ON CARD
         ctx.save();
-        ctx.translate(W/2 + 100, H/2 - 10);
-        ctx.fillStyle = '#FFD700';
-        ctx.beginPath(); ctx.ellipse(0, 0, 55, 32, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(W/2 + 90, H/2 - 5);
+        ctx.shadowBlur = 22; ctx.shadowColor = '#FFD700';
+
+        // Save clipping region for the single continuous koi body
         ctx.beginPath();
-        ctx.moveTo(-55, 0); ctx.lineTo(-80, -25); ctx.lineTo(-70, 0); ctx.lineTo(-80, 25); ctx.fill();
-        ctx.fillStyle = '#FFF';
-        ctx.beginPath(); ctx.ellipse(-10, -5, 25, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.moveTo(55, 0);
+        ctx.bezierCurveTo(45, -24, -20, -26, -55, -12);
+        ctx.bezierCurveTo(-75, -4, -75, 4, -55, 12);
+        ctx.bezierCurveTo(-20, 26, 45, 24, 55, 0);
+        ctx.closePath();
+        ctx.clip();
+
+        // Fill gold base
+        ctx.fillStyle = '#FFC107';
+        ctx.fillRect(-80, -40, 160, 80);
+
+        // 2-3 organic orange patches clipped inside the body
+        ctx.fillStyle = '#FF5722';
+        ctx.beginPath(); ctx.ellipse(-15, -6, 25, 13, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(18, 5, 20, 10, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFF9C4';
+        ctx.beginPath(); ctx.ellipse(-40, 2, 14, 7, 0.1, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore(); // End clipping region
+
+        // Draw flowing forked tail at left
+        ctx.fillStyle = '#FFC107';
+        ctx.beginPath();
+        ctx.moveTo(-55, 0);
+        ctx.lineTo(-88, -28);
+        ctx.lineTo(-70, -6);
+        ctx.lineTo(-92, 0);
+        ctx.lineTo(-70, 6);
+        ctx.lineTo(-88, 28);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dorsal fin
+        ctx.beginPath();
+        ctx.moveTo(-5, -20);
+        ctx.lineTo(10, -35);
+        ctx.lineTo(20, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Whisker barbels at head (right)
+        ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(50, -4); ctx.quadraticCurveTo(68, -14, 76, -18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(50, 4); ctx.quadraticCurveTo(68, 14, 76, 18); ctx.stroke();
+
+        // Eye near head (right)
         ctx.fillStyle = '#000';
-        ctx.beginPath(); ctx.arc(35, -10, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        ctx.beginPath(); ctx.arc(38, -7, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFF';
+        ctx.beginPath(); ctx.arc(39, -9, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#FFD700';
-        ctx.font = 'bold 26px sans-serif';
+        ctx.font = 'bold 24px sans-serif';
         ctx.fillText(state.catchCard.species, W/2 - 190, H/2 - 15);
 
         ctx.fillStyle = '#FFF';
-        ctx.font = '22px sans-serif';
+        ctx.font = '20px sans-serif';
         ctx.fillText(`Weight: ${state.catchCard.weight} kg`, W/2 - 190, H/2 + 25);
 
         ctx.fillStyle = '#00E676';
-        ctx.font = 'bold 24px sans-serif';
+        ctx.font = 'bold 22px sans-serif';
         ctx.fillText(`Value: +${state.catchCard.value} coins`, W/2 - 190, H/2 + 65);
 
         ctx.fillStyle = '#AAA';
-        ctx.font = '15px sans-serif';
+        ctx.font = '14px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Press SPACE to continue fishing', W/2, H/2 + 115);
         ctx.textAlign = 'left';
@@ -205,24 +253,46 @@ export function drawHUD(ctx, state, W, H) {
         ctx.font = 'bold 28px sans-serif';
         ctx.fillText('🎣 CATCH LOG', 120, 135);
         
-        ctx.fillStyle = '#FFF';
-        ctx.font = '18px monospace';
         const logs = [
-            'SUNPERCH    1.8kg    42c',
-            'PIKE        2.4kg    68c',
-            'CATFISH     3.1kg    85c',
-            'GOLDEN KOI  3.2kg   120c'
+            { name: 'SUNPERCH', wt: '1.8kg', val: '42c', color: '#FF4500', stars: '★★★☆☆' },
+            { name: 'PIKE', wt: '2.4kg', val: '68c', color: '#2E8B57', stars: '★★★★☆' },
+            { name: 'CATFISH', wt: '3.1kg', val: '85c', color: '#8B4513', stars: '★★★★☆' },
+            { name: 'GOLDEN KOI', wt: '3.2kg', val: '120c', color: '#FFD700', stars: '★★★★★' }
         ];
-        logs.forEach((line, i) => {
-            const colors = ['#FF4500', '#2E8B57', '#8B4513', '#FFD700'];
-            ctx.fillStyle = colors[i % colors.length];
-            ctx.fillRect(120, 168 + i * 45, 16, 16);
+
+        logs.forEach((log, i) => {
+            const rowY = 165 + i * 50;
+
+            ctx.save();
+            ctx.translate(145, rowY + 14);
+            ctx.fillStyle = log.color;
+            ctx.beginPath(); ctx.ellipse(0, 0, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-16, 0); ctx.lineTo(-24, -6); ctx.lineTo(-20, 0); ctx.lineTo(-24, 6); ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.beginPath(); ctx.arc(8, -2, 1.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
             ctx.fillStyle = '#FFF';
-            ctx.fillText(line, 148, 182 + i * 45);
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText(log.name, 190, rowY + 20);
+
+            ctx.fillStyle = '#FFD700';
+            ctx.font = '15px sans-serif';
+            ctx.fillText(log.stars, 350, rowY + 20);
+
+            ctx.fillStyle = '#CCC';
+            ctx.font = '16px monospace';
+            ctx.fillText(`${log.wt}  •  +${log.val}`, 480, rowY + 20);
         });
-        ctx.fillText('--------------------------', 120, 375);
+
+        ctx.strokeStyle = '#444';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(120, 375); ctx.lineTo(580, 375); ctx.stroke();
+
         ctx.fillStyle = '#FFD700';
-        ctx.fillText('DAY TOTAL:           315c', 120, 415);
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('DAY TOTAL: 4 species • 315 coins', 120, 415);
 
         ctx.fillStyle = '#FFD700';
         ctx.font = 'bold 28px sans-serif';
