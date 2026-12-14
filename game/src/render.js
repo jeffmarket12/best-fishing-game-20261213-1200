@@ -44,7 +44,7 @@ export function drawScene(ctx, state, W, H) {
 
     // Clouds
     ctx.fillStyle = state.timePhase === 'DUSK' ? 'rgba(255, 220, 180, 0.75)' : 'rgba(255, 255, 255, 0.8)';
-    const clouds = [ {x:170, y:80}, {x:530, y:60}, {x:970, y:95} ];
+    const clouds = [ {x:170, y:115}, {x:530, y:105}, {x:970, y:125} ];
     clouds.forEach(c => {
         ctx.beginPath();
         ctx.arc(c.x, c.y, 28, 0, Math.PI*2);
@@ -96,6 +96,32 @@ export function drawScene(ctx, state, W, H) {
         ctx.fill();
     });
 
+    // Bite marker
+    if (state.biteTriggered) {
+        const bx = state.bobberX;
+        const by = state.bobberY;
+        ctx.fillStyle = "#FFEB3B";
+        ctx.font = "bold 60px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", bx, by - 30);
+        ctx.strokeStyle = "#FFEB3B";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.beginPath(); ctx.arc(bx, by, 30 + Math.sin(state.ticks * 0.2) * 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = "left";
+    }
+    // Bite marker
+    if (state.biteTriggered) {
+        const bx = state.bobberX;
+        const by = state.bobberY;
+        ctx.fillStyle = "#FFEB3B";
+        ctx.font = "bold 60px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", bx, by - 30);
+        ctx.strokeStyle = "#FFEB3B";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.beginPath(); ctx.arc(bx, by, 30 + Math.sin(state.ticks * 0.2) * 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = "left";
+    }
     // Rising bubbles & caustic sparkles
     ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
     for (let i = 0; i < 45; i++) {
@@ -161,15 +187,15 @@ export function drawScene(ctx, state, W, H) {
         ctx.beginPath(); ctx.arc(p, H - 8, 4 + (p % 5), 0, Math.PI * 2); ctx.fill();
     }
 
-    // 3. DETAILED FISH IN WATER (with species pill labels for 2-3 fish)
+        // 3. DETAILED FISH IN WATER (with species pill labels for EVERY decorative fish)
     const speciesDefs = [
-        { name: 'MINNOW', color: '#D0D0D0', belly: '#F0F0F0', w: 18, h: 7 },
-        { name: 'SUNPERCH', color: '#FF5722', belly: '#FFB74D', w: 28, h: 22 },
-        { name: 'PIKE', color: '#388E3C', belly: '#A5D6A7', w: 50, h: 10 },
-        { name: 'CATFISH', color: '#8D5524', belly: '#E0AC69', w: 40, h: 17 },
-        { name: 'GOLDEN KOI', color: '#FFC107', belly: '#FFFDE7', w: 38, h: 25, koiPatches: true, glow: true },
-        { name: 'TANG', color: '#2196F3', belly: '#90CAF9', w: 24, h: 18 },
-        { name: 'SNAPPER', color: '#E53935', belly: '#FF8A80', w: 28, h: 20 }
+        { name: 'MINNOW', color: '#D0D0D0', belly: '#F0F0F0', w: 20, h: 8 },
+        { name: 'SUNPERCH', color: '#FF5722', belly: '#FFB74D', w: 30, h: 22, bars: true },
+        { name: 'PIKE', color: '#388E3C', belly: '#A5D6A7', w: 55, h: 11, spots: true },
+        { name: 'CATFISH', color: '#8D5524', belly: '#E0AC69', w: 42, h: 18, barbels: true },
+        { name: 'GOLDEN KOI', color: '#FFC107', belly: '#FFFDE7', w: 40, h: 26, koiPatches: true, glow: true },
+        { name: 'TANG', color: '#2196F3', belly: '#90CAF9', w: 26, h: 20 },
+        { name: 'SNAPPER', color: '#E53935', belly: '#FF8A80', w: 30, h: 22 }
     ];
 
     if (state.fish) {
@@ -180,61 +206,113 @@ export function drawScene(ctx, state, W, H) {
             if (f.vx < 0) ctx.scale(-1, 1);
 
             if (def.glow) {
-                ctx.shadowBlur = 14;
+                ctx.shadowBlur = 16;
                 ctx.shadowColor = '#FFD700';
             }
 
-            // Single smooth continuous bezier body path for underwater fish
+            // Sleek bezier fish body
             ctx.fillStyle = def.color;
             ctx.beginPath();
             ctx.moveTo(def.w, 0);
-            ctx.bezierCurveTo(def.w * 0.7, -def.h, -def.w * 0.5, -def.h * 1.1, -def.w, 0);
-            ctx.bezierCurveTo(-def.w * 0.5, def.h * 1.1, def.w * 0.7, def.h, def.w, 0);
+            ctx.bezierCurveTo(def.w * 0.7, -def.h * 1.2, -def.w * 0.4, -def.h * 1.3, -def.w, 0);
+            ctx.bezierCurveTo(-def.w * 0.4, def.h * 1.3, def.w * 0.7, def.h * 1.2, def.w, 0);
             ctx.fill();
 
+            // Belly highlight
+            ctx.fillStyle = def.belly;
+            ctx.beginPath();
+            ctx.moveTo(def.w * 0.6, 0);
+            ctx.bezierCurveTo(def.w * 0.3, def.h * 0.3, -def.w * 0.3, def.h * 0.4, -def.w * 0.7, 0);
+            ctx.bezierCurveTo(-def.w * 0.3, def.h * 1.1, def.w * 0.4, def.h * 1.0, def.w * 0.6, 0);
+            ctx.fill();
+
+            // Species specific markings
+            if (def.bars) {
+                ctx.fillStyle = '#BF360C';
+                ctx.fillRect(-4, -def.h * 0.8, 4, def.h * 1.6);
+                ctx.fillRect(8, -def.h * 0.7, 4, def.h * 1.4);
+            }
+            if (def.spots) {
+                ctx.fillStyle = '#1B5E20';
+                ctx.beginPath(); ctx.arc(-10, -3, 2, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(12, 2, 2, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(2, -2, 2, 0, Math.PI*2); ctx.fill();
+            }
             if (def.koiPatches) {
-                ctx.fillStyle = '#FF5722';
-                ctx.beginPath(); ctx.ellipse(-5, -3, 14, 8, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#D32F2F';
+                ctx.beginPath(); ctx.ellipse(-4, -2, 15, 9, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FFF';
+                ctx.beginPath(); ctx.ellipse(10, 2, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            if (def.barbels) {
+                ctx.strokeStyle = '#3E2723'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(def.w * 0.8, 2); ctx.quadraticCurveTo(def.w + 12, 8, def.w + 18, 12); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(def.w * 0.8, 4); ctx.quadraticCurveTo(def.w + 12, 14, def.w + 20, 20); ctx.stroke();
             }
 
-            // Tail fin
+            // Forked tail fin
+            ctx.fillStyle = def.color;
             ctx.beginPath();
             ctx.moveTo(-def.w, 0);
-            ctx.lineTo(-def.w - 14, -def.h * 1.1);
-            ctx.lineTo(-def.w - 8, 0);
-            ctx.lineTo(-def.w - 14, def.h * 1.1);
+            ctx.lineTo(-def.w - 18, -def.h * 1.3);
+            ctx.lineTo(-def.w - 10, -def.h * 0.3);
+            ctx.lineTo(-def.w - 22, 0);
+            ctx.lineTo(-def.w - 10, def.h * 0.3);
+            ctx.lineTo(-def.w - 18, def.h * 1.3);
+            ctx.closePath();
             ctx.fill();
 
             // Dorsal fin
             ctx.beginPath();
-            ctx.moveTo(-2, -def.h);
-            ctx.lineTo(8, -def.h - 7);
-            ctx.lineTo(12, -def.h);
+            ctx.moveTo(-4, -def.h * 1.1);
+            ctx.lineTo(6, -def.h * 1.7);
+            ctx.lineTo(14, -def.h * 1.0);
             ctx.fill();
 
-            // Eye
+            // Pectoral fin
+            ctx.fillStyle = def.belly;
+            ctx.beginPath();
+            ctx.ellipse(2, def.h * 0.3, 7, 4, 0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gill curve
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(def.w * 0.4, 0, def.h * 0.7, -Math.PI * 0.4, Math.PI * 0.4);
+            ctx.stroke();
+
+            // Lateral line
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-def.w * 0.6, 0);
+            ctx.lineTo(def.w * 0.4, 0);
+            ctx.stroke();
+
+            // Eye with highlight
             ctx.fillStyle = '#000';
             ctx.beginPath();
-            ctx.arc(def.w * 0.55, -def.h * 0.25, 2.5, 0, Math.PI * 2);
+            ctx.arc(def.w * 0.6, -def.h * 0.3, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFF';
+            ctx.beginPath();
+            ctx.arc(def.w * 0.62, -def.h * 0.33, 1.2, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.restore();
             ctx.shadowBlur = 0;
 
-            // Small pill label under specific underwater fish
-            if (idx === 1 || idx === 2 || idx === 4) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-                ctx.fillRect(f.x - 38, f.y + 22, 76, 18);
-                ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
-                ctx.lineWidth = 1;
-                ctx.strokeRect(f.x - 38, f.y + 22, 76, 18);
+            // Species label pill for EVERY visible fish
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(f.x - 42, f.y + 26, 84, 18);
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.7)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(f.x - 42, f.y + 26, 84, 18);
 
-                ctx.fillStyle = '#FFD700';
-                ctx.font = 'bold 10px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(def.name, f.x, f.y + 35);
-                ctx.textAlign = 'left';
-            }
+            ctx.fillStyle = '#FFD700';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(def.name, f.x, f.y + 39);
+            ctx.textAlign = 'left';
         });
     }
 
@@ -398,7 +476,7 @@ export function drawScene(ctx, state, W, H) {
     ctx.textAlign = 'left';
 
     const rightEdgeX = W - 55;
-    const depths = [ {m: '1m', y: 440}, {m: '2m', y: 530}, {m: '3m', y: 640} ];
+    const depths = [ {m: '1m', y: 460}, {m: '2m', y: 540}, {m: '3m', y: 620} ];
     depths.forEach(d => {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
         ctx.fillRect(rightEdgeX - 5, d.y - 12, 50, 24);
