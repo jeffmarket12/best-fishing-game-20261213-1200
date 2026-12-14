@@ -166,7 +166,8 @@ export function drawHUD(ctx, state, W, H) {
 
         // ONE CONTINUOUS ELONGATED GOLDEN KOI SILHOUETTE ON CARD
         ctx.save();
-        ctx.translate(W/2 + 90, H/2 - 5);
+        ctx.translate(W/2 + 70, H/2 - 5);
+        ctx.scale(0.9, 0.9);
         ctx.shadowBlur = 22; ctx.shadowColor = '#FFD700';
 
         // Single coherent golden koi body path, scaled and positioned
@@ -190,6 +191,9 @@ export function drawHUD(ctx, state, W, H) {
         ctx.beginPath(); ctx.ellipse(-30, 2, 10, 5, 0.1, 0, Math.PI * 2); ctx.fill();
 
         ctx.restore(); // End clipping
+        ctx.save();
+        ctx.translate(W/2 + 70, H/2 - 5);
+        ctx.scale(0.9, 0.9);
 
         // Draw flowing forked tail at left
         ctx.fillStyle = '#FFC107';
@@ -219,7 +223,8 @@ export function drawHUD(ctx, state, W, H) {
         // Eye near head (right)
         ctx.fillStyle = '#000';
         ctx.beginPath(); ctx.arc(40, -6, 3.5, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.shadowBlur = 10;
+        ctx.restore();
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#FFD700';

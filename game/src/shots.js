@@ -42,7 +42,7 @@ export function handleShots(ctx, state, W, H) {
         state.caught = 9;
         state.coins = 320;
         state.catchCard = { species: 'GOLDEN KOI', weight: 3.2, value: 120 };
-        state.leapingKoi = { x: 820, y: 340 };
+        state.leapingKoi = { x: 1030, y: 315 };
     } else if (shot === 'log') {
         state.mode = 'LOG';
         state.dayMinutes = 1140;
@@ -61,7 +61,7 @@ export function handleShots(ctx, state, W, H) {
             ctx.save();
             ctx.translate(state.leapingKoi.x, state.leapingKoi.y);
             ctx.rotate(-0.45);
-            ctx.shadowBlur = 24; ctx.shadowColor = '#FFD700';
+            ctx.shadowBlur = 18; ctx.shadowColor = '#FFD700';
 
             // Body
             ctx.fillStyle = '#FFD700';
